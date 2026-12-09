@@ -38,57 +38,70 @@ void my_tanh(Value *x, Value *y, Value *o) {
     o->_backward = backward_tanh;
 }
 
-void build_topo(Value *node, int *len, int *capacity, Value **topo) {
+typedef struct {
+    Value **nodes;
+    size_t len;
+    size_t capacity;
+} Topo;
+
+static int build_topo(Value *node, Topo *topo) {
     // Shared predecessors should appear only once in the output
-    if (node->is_visited) return;
+    if (node->is_visited) return 1;
 
     // Mark on entry, then visit the operands this node depends on
     node->is_visited = 1;
     for (size_t i = 0; i < node->prev_count; i++) {
-        build_topo(node->prev[i], len, capacity, topo);
+        if (!build_topo(node->prev[i], topo)) return 0;
     }
     // Appending requires a free slot in the output array
-    if (*len == *capacity) {
-        Value **tmp_topo = realloc(topo, 8 * (sizeof *topo));
+    if (topo->len == topo->capacity) {
+        size_t new_capacity = topo->capacity + 8;
+        Value **tmp_topo = realloc(topo->nodes, new_capacity * sizeof *topo->nodes);
         if (tmp_topo == NULL) {
             fprintf(stderr, "build_topo: Memory allocation failed\n");
-            return;
+            return 0;
         }
-        topo = tmp_topo;
-        *capacity += 8;
+        topo->nodes = tmp_topo;
+        topo->capacity = new_capacity;
     }
 
     // Append after the operands so reverse order works for backpropagation
-    topo[*len] = node;
-    *len += 1;
+    topo->nodes[topo->len] = node;
+    topo->len += 1;
+    return 1;
 }
 
 /* Propagates gradients from the output node back through the computational graph */
 void backward(Value *root) {
     // build topological sorted nodes list
-    Value **topo = calloc(8, sizeof *topo);
-    if (topo == NULL) {
+    Topo topo = {.capacity = 8};
+    topo.nodes = calloc(topo.capacity, sizeof *topo.nodes);
+    if (topo.nodes == NULL) {
         fprintf(stderr, "backward: Memory allocation failed\n");
         return;
     }
-    int len = 0;
-    int cap = 8;
-    build_topo(root, &len, &cap, topo);
+    if (!build_topo(root, &topo)) {
+        free(topo.nodes);
+        return;
+    }
     // root.grad has no influence on itself
     root->grad = 1.0;
     // iterate over the nodes in reverse topological order
-    while (len--) {
-        if (topo[len]->_backward == NULL) continue;
-        topo[len]->_backward(topo[len]);
+    for (size_t i = topo.len; i > 0; i--) {
+        Value *node = topo.nodes[i - 1];
+        if (node->_backward == NULL) continue;
+        node->_backward(node);
     }
+    free(topo.nodes);
 }
 
+/* Create a result node, link its operands, and run the forward operation. */
 Value *apply(Value *x, Value *y, void (*op) (Value *x, Value *y, Value *o)) {
     if (x == NULL) {
         return NULL;
     }
 
-    Value *result = malloc(sizeof(Value)); // allocate a graph node to hold the sum
+    Value *result = malloc(sizeof(Value)); // allocate a graph node to hold the result
 
     if (result == NULL) {
         fprintf(stderr, "apply: Memory allocation failed\n");
@@ -112,6 +125,7 @@ Value *apply(Value *x, Value *y, void (*op) (Value *x, Value *y, Value *o)) {
     result->prev_count = operands; // record how many predecessor entries to traverse.
     op(x, y, result); // perform mathematical operation
     result->grad = 0.0;
+    result->is_visited = 0;
 
     return result;
 }

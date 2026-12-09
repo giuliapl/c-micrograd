@@ -18,4 +18,3 @@ void backward_tanh(Value *node);
 void add(Value *x, Value *y, Value *o);
 void mul(Value *x, Value *y, Value *o);
 void my_tanh(Value *x, Value *y, Value *o);
-void build_topo(Value *node, int *len, int *capacity, Value **topo);
