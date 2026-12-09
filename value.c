@@ -3,6 +3,12 @@
 #include <stdlib.h>
 #include <math.h>
 
+typedef struct {
+    Value **nodes;
+    size_t len;
+    size_t capacity;
+} Topo;
+
 void add(Value *x, Value *y, Value *o) {
     o->data = x->data + y->data;
     o->op = "+";
@@ -37,12 +43,6 @@ void my_tanh(Value *x, Value *y, Value *o) {
     o->op = "tanh";
     o->_backward = backward_tanh;
 }
-
-typedef struct {
-    Value **nodes;
-    size_t len;
-    size_t capacity;
-} Topo;
 
 static int build_topo(Value *node, Topo *topo) {
     // Shared predecessors should appear only once in the output
