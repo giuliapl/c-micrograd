@@ -10,11 +10,16 @@ typedef struct Value {
     int is_visited; // marks a node as visited (0 if not visited, 1 otherwise)
 } Value;
 
+Value* init_value(void);
 Value* apply(Value *x, Value *y, void (*op) (Value *x, Value *y, Value *o));
 void backward(Value *root);
 void backward_add(Value *node);
 void backward_mul(Value *node);
+void backward_sub(Value *node);
+void backward_square(Value *node);
 void backward_tanh(Value *node);
 void add(Value *x, Value *y, Value *o);
 void mul(Value *x, Value *y, Value *o);
+void sub(Value *x, Value *y, Value *o);
+void square(Value *x, Value *y, Value *o);
 void my_tanh(Value *x, Value *y, Value *o);

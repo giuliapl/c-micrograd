@@ -9,6 +9,18 @@ typedef struct {
     size_t capacity;
 } Topo;
 
+Value* init_value(void) {
+    Value *value = malloc(sizeof(Value));
+    if (value == NULL) {
+        fprintf(stderr, "init_value: Memory allocation failed\n");
+        return NULL;
+    }
+    
+    value->data = (double)rand() / RAND_MAX;
+
+    return value;
+}
+
 void add(Value *x, Value *y, Value *o) {
     o->data = x->data + y->data;
     o->op = "+";
@@ -21,6 +33,19 @@ void mul(Value *x, Value *y, Value *o) {
     o->_backward = backward_mul;
 }
 
+void sub(Value *x, Value *y, Value *o) {
+    o->data = x->data - y->data;
+    o->op = "-";
+    o->_backward = backward_sub;
+}
+
+void square(Value *x, Value *y, Value *o) {
+    (void)y;
+    o->data = x->data * x->data;
+    o->op = "**";
+    o->_backward = backward_square;
+}
+
 void backward_add(Value *node) {
     node->prev[0]->grad += 1.0 * node->grad;
     node->prev[1]->grad += 1.0 * node->grad;
@@ -29,6 +54,15 @@ void backward_add(Value *node) {
 void backward_mul(Value *node) {
     node->prev[0]->grad += node->prev[1]->data * node->grad;
     node->prev[1]->grad += node->prev[0]->data * node->grad;
+}
+
+void backward_sub(Value *node) {
+    node->prev[0]->grad += 1.0 * node->grad;
+    node->prev[1]->grad += 1.0 * node->grad;
+}
+
+void backward_square(Value *node) {
+    node->prev[0]->grad += 2 * node->prev[0]->data * node->grad;
 }
 
 void backward_tanh(Value *node) {
@@ -46,7 +80,7 @@ void my_tanh(Value *x, Value *y, Value *o) {
 
 static int build_topo(Value *node, Topo *topo) {
     // Shared predecessors should appear only once in the output
-    if (node->is_visited) return 1;
+    if (node->is_visited) return 1; // 1 means success, so the caller can keep going
 
     // Mark on entry, then visit the operands this node depends on
     node->is_visited = 1;
@@ -81,6 +115,7 @@ void backward(Value *root) {
         return;
     }
     if (!build_topo(root, &topo)) {
+        // if we are here it means topo failed to allocate mem for nodes
         free(topo.nodes);
         return;
     }
