@@ -7,4 +7,4 @@ typedef struct Neuron {
 } Neuron;
 
 Neuron* create_neuron(int size);
-Value* forward_pass(Neuron *neuron, Value **inputs);
+Value* neuron_forward_pass(Neuron *neuron, Value **inputs);

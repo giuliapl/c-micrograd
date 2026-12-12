@@ -1,5 +1,5 @@
 #include "value.h"
-#include "neuron.h"
+#include "layer.h"
 #include <stdio.h>
 
 int main(void) {
@@ -9,12 +9,12 @@ int main(void) {
     Value *inputs[2];
     inputs[0] = &first_input; 
     inputs[1] = &second_input; 
-    Neuron *neuron = create_neuron(2);
-    Value *y = forward_pass(neuron, inputs);
+    Layer *layer = create_layer(2, 4);
+    Value **values = forward_pass(inputs, layer);
 
     // the graph is complete: o points to n through prev, and n links to x and y
     // now backward follows the prev pointers to build topo and update gradients in place
-    backward(y);
+    // backward(final one value of values);
     // printf("%f\t%f\n", w.grad, bias.grad);
 
     return 0;

@@ -32,7 +32,7 @@ Neuron* create_neuron(int size) {
     return neuron;   
 }
 
-Value* forward_pass(Neuron *neuron, Value **inputs) {
+Value* neuron_forward_pass(Neuron *neuron, Value **inputs) {
     Value *z_tot = init_value();
     z_tot->data = 0.0;
 
