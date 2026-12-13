@@ -10,7 +10,7 @@ int main(void) {
     inputs[0] = &first_input; 
     inputs[1] = &second_input; 
     Layer *layer = create_layer(2, 4);
-    Value **values = forward_pass(inputs, layer);
+    Value **values = layer_forward_pass(inputs, layer);
 
     // the graph is complete: o points to n through prev, and n links to x and y
     // now backward follows the prev pointers to build topo and update gradients in place

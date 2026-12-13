@@ -1,3 +1,6 @@
+#ifndef C_MICROGRAD_VALUE_H
+#define C_MICROGRAD_VALUE_H
+
 #include <stddef.h>
 
 typedef struct Value {
@@ -23,3 +26,5 @@ void mul(Value *x, Value *y, Value *o);
 void sub(Value *x, Value *y, Value *o);
 void square(Value *x, Value *y, Value *o);
 void my_tanh(Value *x, Value *y, Value *o);
+
+#endif
