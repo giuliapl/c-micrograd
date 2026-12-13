@@ -7,4 +7,4 @@ typedef struct Layer {
 } Layer;
 
 Layer* create_layer(int input_size, int output_size);
-Value** forward_pass(Value **inputs, Layer *layer);
+Value** layer_forward_pass(Value **inputs, Layer *layer);

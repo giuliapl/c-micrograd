@@ -29,7 +29,7 @@ Layer* create_layer(int input_size, int output_size) {
     return layer;
 }
 
-Value** forward_pass(Value **inputs, Layer *layer) {
+Value** layer_forward_pass(Value **inputs, Layer *layer) {
     Value **values = calloc(layer->output_size, sizeof(Value *));
     if (values == NULL) {
         fprintf(stderr, "forward_pass (layer): Memory allocation failed\n");
