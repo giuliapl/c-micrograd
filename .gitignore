@@ -1,0 +1,7 @@
+# Build outputs
+/lizard
+*.o
+*.d
+
+# Local editor settings
+/.vscode/settings.json

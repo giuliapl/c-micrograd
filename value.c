@@ -15,8 +15,13 @@ Value* init_value(void) {
         fprintf(stderr, "init_value: Memory allocation failed\n");
         return NULL;
     }
-    
+    value->grad = 0;
+    value->is_visited = 0;
     value->data = (double)rand() / RAND_MAX;
+    value->op = "";
+    value->_backward = NULL;
+    value->prev_count = 0;
+    value->prev = NULL;
 
     return value;
 }
@@ -58,7 +63,7 @@ void backward_mul(Value *node) {
 
 void backward_sub(Value *node) {
     node->prev[0]->grad += 1.0 * node->grad;
-    node->prev[1]->grad += 1.0 * node->grad;
+    node->prev[1]->grad -= 1.0 * node->grad;
 }
 
 void backward_square(Value *node) {

@@ -37,3 +37,25 @@ Value** forward_pass(Value **inputs, MLP *mlp) {
 
     return values;
 }
+
+void update(double learning_rate, MLP *mlp) {
+    for (int i = 0; i < mlp->nlayers; i++) {
+        for (int j = 0; j < mlp->layers[i]->output_size; j++) {
+            for (int p = 0; p < mlp->layers[i]->neurons[j]->size; p++) {
+                mlp->layers[i]->neurons[j]->weights[p]->data += -learning_rate * mlp->layers[i]->neurons[j]->weights[p]->grad;
+            }
+            mlp->layers[i]->neurons[j]->bias->data += -learning_rate * mlp->layers[i]->neurons[j]->bias->grad;
+        }
+    }
+}
+
+void zerograd(MLP *mlp) {
+    for (int i = 0; i < mlp->nlayers; i++) {
+        for (int j = 0; j < mlp->layers[i]->output_size; j++) {
+            for (int p = 0; p < mlp->layers[i]->neurons[j]->size; p++) {
+                mlp->layers[i]->neurons[j]->weights[p]->grad = 0.0;
+            }
+            mlp->layers[i]->neurons[j]->bias->grad = 0.0;
+        }
+    }
+}
